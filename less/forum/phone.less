@@ -1,0 +1,188 @@
+// ---------------------------------------------------------------------------
+// Phones. Last, so these beat the unconditional rules above.
+// ---------------------------------------------------------------------------
+
+@media @phone {
+  // A lighter blur: one blurred bar is all a phone pays for.
+  html[data-sky] { --sky-blur-now: 10px; }
+
+  html[data-sky] .WelcomeHero { padding: 22px 0 18px; }
+
+  // Core pulls the list to the screen edges on phones; panes keep the gutter.
+  html[data-sky] .DiscussionList {
+    margin: 0;
+  }
+  html[data-sky] .DiscussionListItem-content {
+    padding: var(--sky-row-y) 8px;
+    align-items: flex-start;
+  }
+  html[data-sky] .DiscussionListItem-title {
+    white-space: normal;
+  }
+  // The counts: one centered column at the row's right edge (the reply count,
+  // and Skylight's views stat when fof/discussion-views is on; see forum/listViews.tsx).
+  html[data-sky] .DiscussionListItem-stats {
+    top: var(--sky-row-y);
+    right: 8px;
+    width: 52px;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  html[data-sky] .DiscussionListItem-main {
+    padding-right: 56px;
+  }
+  html[data-sky] .Skylight-views {
+    font-size: 11px;
+    gap: 3px;
+    white-space: nowrap;
+  }
+  // A row being swiped: core paints it --control-bg, which is translucent
+  // here, so what sits under it (the controls' colored strip) showed through.
+  // An opaque pane in the scheme's own color instead.
+  html[data-sky] .DiscussionListItem.sliding > .Slidable-content {
+    background: var(--sky-pane-solid);
+    border-radius: var(--sky-radius-sm);
+  }
+  // Core's unread bubble: the accent with its own readable ink (core's #fff
+  // fails on light accents, and the list's muted stats color would win here).
+  html[data-sky] .unread .DiscussionListItem-count {
+    color: var(--button-primary-color);
+  }
+
+  // Cards: one column.
+  html[data-sky][data-sky-view="cards"] .DiscussionList > .DiscussionList-discussions {
+    grid-template-columns: 1fr;
+  }
+  html[data-sky][data-sky-view="cards"] :not(.DiscussionListPane) > .DiscussionList > .DiscussionList-discussions .DiscussionListItem-content {
+    align-items: center;
+    min-height: 0;
+  }
+  html[data-sky][data-sky-view="cards"] :not(.DiscussionListPane) > .DiscussionList > .DiscussionList-discussions .DiscussionListItem-main {
+    padding-right: 0;
+  }
+  html[data-sky][data-sky-view="cards"] :not(.DiscussionListPane) > .DiscussionList > .DiscussionList-discussions .Skylight-views {
+    font-size: inherit;
+  }
+
+  // Compact: title and count only.
+  html[data-sky][data-sky-view="compact"] :not(.DiscussionListPane) > .DiscussionList > .DiscussionList-discussions .DiscussionListItem-content {
+    align-items: center;
+  }
+  html[data-sky][data-sky-view="compact"] :not(.DiscussionListPane) > .DiscussionList > .DiscussionList-discussions .DiscussionListItem-info {
+    display: none;
+  }
+  // One short line: the counts sit in it, side by side.
+  html[data-sky][data-sky-view="compact"] :not(.DiscussionListPane) > .DiscussionList > .DiscussionList-discussions .DiscussionListItem-stats {
+    position: static;
+    width: auto;
+    flex: none;
+    flex-direction: row;
+    gap: 8px;
+  }
+  html[data-sky][data-sky-view="compact"] :not(.DiscussionListPane) > .DiscussionList > .DiscussionList-discussions .DiscussionListItem-main {
+    padding-right: 0;
+  }
+  // A fixed width, so the reply counts line up row to row.
+  html[data-sky][data-sky-view="compact"] :not(.DiscussionListPane) > .DiscussionList > .DiscussionList-discussions .Skylight-views {
+    min-width: 52px;
+  }
+
+  // Posts: panes with an even gutter on both sides.
+  html[data-sky] .PostStream-item:has(+ .PostStream-item) {
+    margin-left: 0;
+    margin-right: 0;
+    padding: 0;
+  }
+  html[data-sky] .PostStream-item > .CommentPost,
+  html[data-sky] .PostStream-item > .ReplyPlaceholder {
+    padding: 14px;
+  }
+
+  // The Studio: a bottom sheet. 🚨 Core locks touch scrolling to its modal
+  // layer (body-scroll-lock on .ModalManager): on iOS a swipe anywhere else is
+  // cancelled, so a sheet that scrolls inside itself never moves. The layer
+  // stays the scroller: the sheet starts 18% down and rises as you scroll, its
+  // buttons pinned to the screen's bottom (dvh: the visible height, above
+  // Safari's toolbar).
+  html[data-sky] .modal-dialog.Skylight-studio {
+    width: auto;
+    margin: 18vh 0 0;
+    margin-top: 18dvh;
+    // 🚨 Core slides a phone modal in from below the screen (top: 100dvh); its
+    // focus trap focuses the close button meanwhile, the browser scrolls the
+    // modal layer ~600px to show it, and once the sheet has risen that scroll
+    // stays: the sheet's top, and its close, sat out of reach. The sheet
+    // starts where it stays, and fades in and out instead: core opens and
+    // closes the modal on its transitionend, so some transition must run.
+    top: 0 !important;
+    transition: opacity 0.2s;
+
+    &.fade { opacity: 0.01; }
+    &.fade.in { opacity: 1; }
+
+    .Modal-content {
+      border-radius: 20px 20px 0 0;
+      min-height: 82vh;
+      min-height: 82dvh;
+      // Visible, so the buttons can stick to the screen's bottom.
+      overflow: visible;
+      // A solid sheet: it is all but opaque anyway, and a backdrop-filter on
+      // a box this tall costs every scroll frame on a phone.
+      background: var(--sky-pane-solid);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    // 🚨 Core turns a phone modal's close and title into header controls,
+    // pinned to the top of the screen. A sheet has no header there: the close
+    // ended up off screen (top: -445px once scrolled) and the panel could not
+    // be left without a reload. Both go back into the sheet.
+    // A full-width strip pinned with the header, the button at its right.
+    // A real box: iOS won't hit-test a button overflowing a zero-height one.
+    .Modal-close.App-backControl {
+      position: sticky !important;
+      top: 0 !important;
+      display: flex;
+      justify-content: flex-end;
+      height: 58px;
+      margin: 0 0 -58px !important; // core: margin 0 !important on header controls
+      padding: 10px 12px 0;
+      pointer-events: none;
+
+      // Core colors header controls with the header's text (white on a
+      // colored header): in the sheet, the sheet's own color.
+      > .Button {
+        pointer-events: auto;
+        color: var(--control-color) !important;
+      }
+    }
+    .Modal-header .App-titleControl {
+      position: static !important;
+      display: block;
+      width: auto;
+      margin: 0;
+      padding: 0 52px 0 0;
+      font-size: 1.15em;
+      line-height: 1.3;
+      text-align: left;
+      color: var(--heading-color) !important;
+    }
+    // The header (title and close) stays at the top of the screen while the
+    // sheet scrolls under it, so the close is always in reach.
+    .Modal-header {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      padding: 18px 20px 12px;
+      background: var(--sky-pane-solid);
+      border-radius: 20px 20px 0 0;
+    }
+    .Modal-close.App-backControl {
+      z-index: 4;
+    }
+    .Modal-content {
+      padding-top: 0;
+    }
+  }
+}
